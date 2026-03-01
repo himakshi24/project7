@@ -1,0 +1,27 @@
+---
+description: Swagger Auth API – Node/Express/Mongo, JWT, OpenAPI; no secrets in code
+alwaysApply: true
+---
+
+# Swagger User Auth API – Project Rules
+
+## Stack
+- **Backend:** Node.js, Express.js
+- **DB:** MongoDB with Mongoose
+- **Auth:** JWT (jsonwebtoken), bcrypt for passwords
+- **Docs:** OpenAPI 3.0 via swagger-jsdoc + swagger-ui-express
+
+## Conventions
+- Routes live in `routes/` (auth.js, users.js); models in `models/`.
+- Every route must have matching `@openapi` JSDoc so Swagger stays in sync.
+- Use `res.status(code).json({ message, ... })` for errors; no raw HTML except the login redirect for /docs.
+- Protected routes use Bearer JWT; middleware in users.js validates token and sets `req.userId`.
+
+## Security (required)
+- **Never** hardcode JWT_SECRET, MongoDB URIs, or API keys. Use `process.env` only; see `.env.example`.
+- Passwords: hash with bcrypt before save; never return `password` in JSON (User model uses `toJSON` to strip it).
+- In production, server must have `JWT_SECRET` set in environment; code throws if missing.
+
+## Swagger
+- Config in `config/swagger.js`; custom client script at `public/swagger-init.js` injects stored JWT into requests.
+- When adding endpoints, add corresponding `@openapi` block and tag (Auth / Users).
